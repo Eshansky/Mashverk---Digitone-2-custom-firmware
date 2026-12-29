@@ -1,0 +1,4 @@
+# The source snapshot uses exact bytes in tests and generated code.
+* -text
+*.md text eol=lf
+*.sh text eol=lf

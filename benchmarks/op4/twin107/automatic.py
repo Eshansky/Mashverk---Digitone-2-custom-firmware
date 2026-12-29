@@ -1,0 +1,52 @@
+"""Follow the real task startup with display/storage/timer models enabled. No call to resume from this harness."""
+from pathlib import Path
+import sys,os,hashlib,struct
+from release107 import CANDIDATE,OUT,TEST,load
+import unicorn.m68k_const as K
+from unicorn import UC_HOOK_CODE,UcError
+from emu import symbols
+from emu.longrun import build,spin
+from emu.pit import Pits,intro_running
+from emu.dtim import Dtims,Timers
+import json
+os.environ.update(DT2_MAIN_IMG=str(OUT/'cf.bin'),DT2_SECTIONS=str(TEST/'sections107'))
+raw=CANDIDATE.read_bytes()
+target=load(raw).container.find(3).unpack()
+print('Input',CANDIDATE,hashlib.sha256(raw).hexdigest())
+assert target==(OUT/'cf.bin').read_bytes()
+profile=symbols.resolve(target)
+m,ev,st,start,inq,at=build(str(TEST/'early.snap'),syx=str(CANDIDATE),unblock=True,softfloat=True,bitmap=True,dsp=True,slc=True,sdgate=True,esdhc=True)
+intro=intro_running(m,profile.intro_pit3_isr)
+timers=Timers(Pits(m,hold=intro),Dtims(m,channels=(3,),hold=intro))
+if intro:at(profile.intro_done,lambda *_:timers.release())
+u=m.uc
+def read(pc,n=4):return int.from_bytes(u.mem_read(pc,n),'big')
+events=[]
+def hit(uc,a,*_):
+ if len(events)<50:
+  events.append(a)
+  print('task',hex(a),'gate',read(0x4058e54c),'stack',hex(uc.reg_read(K.UC_M68K_REG_A7)),flush=True)
+ if a in [0x4011ea6a,0x00180000]:raise RuntimeError('guest fault')
+for a in (0x4002ed34,0x4002ed50,0x4002ee62,0x40027bdc,0x4002ee68,0x4011ea6a,0x00180000):at(a,hit)
+for step in range(50):
+ start,n,why=spin(m,start,10000000,pits=timers)
+ assert why=='limit',why
+ if step%5==4:print('window',step+1,hex(start),'gate',read(0x4058e54c),flush=True)
+ if 0x4002ee68 in events and not read(0x4058e54c):break
+assert 0x4002ee62 in events and 0x40027bdc in events and 0x4002ee68 in events and not read(0x4058e54c),events
+assert events.index(0x4002ee62)<events.index(0x4002ee68)
+print('App resumed its audio from task 6',flush=True)
+root=TEST.resolve();version=snapver=snapfile='107';stock=False
+source=(root/'audio_irq.py').read_text()
+exec(source[source.index('pc=lambda:'):source.index('valid=0')])
+digest=hashlib.sha256()
+frames=[]
+for i in range(128):
+ assert irq(i+3)=='ok'
+ frames.append(bytes(u.mem_read(0x80005e60,2688)))
+ digest.update(frames[-1])
+(root/'app-frames.bin').write_bytes(b''.join(frames))
+print('Task 6 automatic resume followed by 128 complete IRQs PASS',digest.hexdigest())
+
+assert (root/'app-frames.bin').read_bytes()==(root.parent/'insert105'/'app-frames.bin').read_bytes()
+print('HW105 audio frame comparison 128/128 identical')

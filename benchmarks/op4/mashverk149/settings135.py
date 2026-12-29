@@ -1,0 +1,11 @@
+BUS=0x200e9100
+SIDE=0x200e9800
+MAP=0x200e9f00
+DELAY=0x200ea000
+# Keep earlier high-water marks until a heavier scenario supersedes one.
+prior140={5:7023,6:21504,7:17589,8:8162,9:11471,10:6462,11:6846,12:7171,13:5252,14:9817,15:8500,16:6815,17:5878,18:11704,19:3843}
+peak135=dict(prior140)
+peak135.update({5:7929,7:17803,8:8775,9:11719,10:6734,11:7695,12:7358,13:5445,14:10011})
+peak135.update({7:1024,17:6000,18:12640})
+peak135.update({20:10000,21:4900})
+fixed135={t:(v*5+3)//4 for t,v in peak135.items()}

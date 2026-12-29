@@ -1,0 +1,7 @@
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+export PATH="$PWD/../local-tools/gnu/bin:$PWD/../local-tools/selache-2b26d3b/target/release:$PATH"
+export PYTHONPATH="$PWD/scripts:$PYTHONPATH"
+lt="$PWD/../local-tools"
+export PATH="$lt/m68k-elf-gcc/16.2.0/bin:$PATH"
+export DYLD_LIBRARY_PATH="$(echo "$lt"/gmp/*/lib):$(echo "$lt"/isl/*/lib):$(echo "$lt"/mpfr/*/lib):$(echo "$lt"/libmpc/*/lib):$(echo "$lt"/zstd/*/lib)"
+export LIBUNICORN_PATH="$lt/uc-mac"

@@ -1,0 +1,13 @@
+from candidate115 import *
+import sys
+sys.path.insert(0,str(Path('../local-tools/digitone-2-modding-skill-main/skills/digitone-2-modding-skill/scripts').resolve()))
+import sim,dn2frame as f,simc,visa
+print('Cold SHARC boot',syx.name,hashlib.sha256(syx.read_bytes()).hexdigest(),hashlib.sha256(dsp).hexdigest())
+s=simc.CSim(f.image_from_sec7(dsp))
+s.pc=0x1c12e2
+st=s.run(max_insns=620000000,until={0x1ca83e,0x1cd978})
+print(st,hex(s.pc),s.icount,'stack',len(s.pcstk),'loops',len(s.loopstk))
+assert s.pc==0x1ca83e and st=='until' and not s.pcstk and not s.loopstk and s.icount==561840266
+check(s.mem)
+assert not any(s.mem.r(0x200ac400+4*k) for k in range(256))
+print('SHARC boot from packed candidate PASS')

@@ -1,0 +1,32 @@
+from pathlib import Path
+src=Path('bus144.py').read_text()
+src=src.replace('def kernel144():','def kernel144():\n import chain145 as aux')
+src=src.replace("g.jump('','insert')\n g.place('start')","g.jump('','afterfilter');g.jump('','direct');g.jump('','next');g.jump('','filterbus');g.jump('','insert')\n g.place('start')")
+src=src.replace('for k in (7,8,19,22,23,24,25,26,29,30,40,41)','for k in (7,8,19,22,23,24,25,26,29,30,40,41,55,56,57)')
+a=src.index(" fc(10,1);g.ldi(0,6,0)")
+b=src.index(" g.ldi(11,7,2)",a)
+src=src[:a]+src[b:]
+src=src.replace(" fc(12,1);e('COMP(F10,F12);');g.jump('EQ','filterbus')"," g.jump('','direct')")
+a=src.index(" f(0,0,'-',11);")
+b=src.index(" g.place('insert')",a)
+src=src[:a]+""" g.sti(32,4,1);g.raw('toneend:');g.stpost(4,0)
+ g.place('direct');aux.sides(g,False)
+ g.place('filterbus');g.ldi(0,6,0)
+ c(12,8);e('COMP(R0,R12);');g.jump('LT','ordinary')
+ c(12,10);e('COMP(R0,R12);');g.jump_abs('LE',sw(0x200a8640),'stereo FLTR')
+ g.jump('','afterfilter')
+ g.place('ordinary')
+ g.ifz(0,'NE',lambda:g.jump_abs('',sw(aux.STD),'filter'))
+ g.ldi(1,7,0);c(12,127);e('COMP(R1,R12);');g.jump_abs('NE',sw(aux.STD),'filter')
+ g.ldi(1,22,0);g.ldi(3,8,0);i(1,1,'OR',3);g.jump_abs('NE',sw(aux.STD),'filter')
+ g.place('afterfilter');aux.sides(g,True)
+"""+src[b:]
+a=src.index(" g.place('level')")
+b=src.index(" g.place('next')",a)
+src=src[:a]+""" g.place('level')
+ aux.output(g)
+"""+src[b:]
+src=src.replace(' extra=optimize144.fold(data)+filter144.filters144()', ''' import chain145
+ extra=optimize144.fold(data)+filter144.filters144()+chain145.build(data)''')
+src=src.replace('print(hex(addr),n,lim,flush=True);assert','print(hex(addr),n,lim,flush=True);assert')
+Path('bus145.py').write_text(src)

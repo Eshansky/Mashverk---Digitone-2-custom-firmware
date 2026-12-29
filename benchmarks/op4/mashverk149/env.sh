@@ -1,0 +1,5 @@
+export CY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$CY/../ui121/env.sh"
+export H="$CY/.." D="$CY/../diagnostic126" B="$CY/../machines123" C="$CY/../cycle-lab"
+export PYTHONPATH="$CY:$B:$H/opt122c:$PYTHONPATH"
+export DT2_MAIN_IMG="$CY/cf.bin" DT2_SECTIONS="$CY/sections107"
